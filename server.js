@@ -36,7 +36,7 @@ const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
         user: 'pritamgamer8127@gmail.com', // Your Gmail
-        pass: 'qbtm irxi kcsf hrut', // App Password
+        pass: 'dnkb ofyz eyuh wqli', // App Password
     },
 });
 
@@ -47,7 +47,7 @@ app.post('/upload', upload.single('photo'), (req, res) => {
         return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    const backendUrl = 'https://photo-backend-0i2q.onrender.com'; // Render URL
+    const backendUrl = 'http://localhost:3000'; // Render URL
     const photoURL = `${backendUrl}/${req.file.filename}`;
 
     // Send Email Notification

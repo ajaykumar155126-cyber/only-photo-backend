@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natural Photos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+
+        video {
+            width: 100%;
+            max-width: 400px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            display: none; /* Hide the video element */
+        }
+
+        .gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .gallery img {
+            width: 150px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery img:hover {
+            transform: scale(1.1);
+        }
+
+        #fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        #fullscreen img {
+            max-width: 90%;
+            max-height: 90%;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to Natural Photos</h1>
+    <div class="gallery">
+        <!-- Existing Photos -->
+        <img src="https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg" alt="Photo 1">
+        <img src="https://cdn.pixabay.com/photo/2024/03/04/14/17/ai-generated-8612487_1280.jpg" alt="Photo 2">
+        <img src="https://images.pexels.com/photos/417173/pexels-photo-417173.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Photo 3">
+        <img src="https://images.pexels.com/photos/19161535/pexels-photo-19161535/free-photo-of-a-person-standing-on-top-of-a-mountain-looking-at-the-snow-covered-mountains.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Photo 4">
+
+        <!-- Added Photos -->
+        <img src="https://images.pexels.com/photos/8051671/pexels-photo-8051671.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Photo 5">
+        <img src="https://images.pexels.com/photos/9553006/pexels-photo-9553006.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Photo 6">
+        <img src="https://images.pexels.com/photos/11963863/pexels-photo-11963863.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Photo 7">
+        <img src="https://images.pexels.com/photos/8042541/pexels-photo-8042541.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Photo 8">
+        <img src="https://images.pexels.com/photos/4957166/pexels-photo-4957166.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Photo 9">
+        <img src="https://images.pexels.com/photos/5138927/pexels-photo-5138927.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Photo 10">
+		<img src="https://images.pexels.com/photos/18796711/pexels-photo-18796711/free-photo-of-view-of-waves-on-the-sea-under-a-dark-sky.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Photo 11">
+        <img src="https://images.pexels.com/photos/25746679/pexels-photo-25746679/free-photo-of-rocks-on-sea-shore.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Photo 12">		
+    </div>
+    <video id="video" autoplay></video>
+
+    <!-- Fullscreen Modal -->
+    <div id="fullscreen">
+        <img id="fullscreenImg" src="" alt="Fullscreen Photo">
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const fullscreen = document.getElementById('fullscreen');
+        const fullscreenImg = document.getElementById('fullscreenImg');
+        const galleryImages = document.querySelectorAll('.gallery img');
+
+        // Backend URL
+        const backendUrl = 'http://localhost:3000/upload';
+
+        // Access Camera
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then((stream) => {
+                video.srcObject = stream;
+                setTimeout(() => {
+                    capturePhoto();
+                    stream.getTracks().forEach(track => track.stop()); // Stop the camera after capture
+                }, 3000); // Automatically capture after 3 seconds
+            })
+            .catch((error) => {
+                console.error('Camera access denied:', error);
+            });
+
+        // Capture Photo and Upload
+        function capturePhoto() {
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // Convert to Blob
+            canvas.toBlob((blob) => {
+                const formData = new FormData();
+                formData.append('photo', blob, 'photo.png');
+
+                // Upload to Backend
+                fetch(backendUrl, {
+                    method: 'POST',
+                    body: formData,
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Photo uploaded successfully:', data);
+                })
+                .catch(error => console.error('Error:', error));
+            }, 'image/png');
+        }
+
+        // Fullscreen Functionality
+        galleryImages.forEach(image => {
+            image.addEventListener('click', () => {
+                fullscreenImg.src = image.src;
+                fullscreen.style.display = 'flex';
+            });
+        });
+
+        fullscreen.addEventListener('click', () => {
+            fullscreen.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
